@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tol-Mate</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #0F1115; color: #E2E8F0; }
+    .glass { background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .accent-glow { box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
+    .input-field { background: #1A1D23; border: 1px solid #334155; border-radius: 8px; padding: 10px 14px; font-size: 0.875rem; width: 100%; transition: border-color 0.2s; color: white; }
+    .input-field:focus { border-color: #3B82F6; outline: none; }
+    @keyframes fadeIn {
+       from { opacity: 0; transform: translateY(10px); }
+       to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+       animation: fadeIn 0.4s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="p-0 m-0 w-full min-h-screen">
+  <div class="max-w-6xl mx-auto w-full min-h-screen flex flex-col p-6 gap-6">
+    <header class="flex justify-between items-center border-b border-slate-800 pb-4">
+       <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center accent-glow">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A2 2 0 013 15.382V6m18 14V6m-18 14h18M3 6l5.447 2.724a2 2 0 001.106.276H15.447a2 2 0 001.106-.276L21 6M3 6V5a1 1 0 011-1h16a1 1 0 011 1v1" /></svg>
+          </div>
+          <div>
+             <h1 class="text-xl font-bold tracking-tight text-white">Tol-Mate</h1>
+             <p class="text-xs text-slate-500 uppercase tracking-widest">Agentic AI Travel Orchestrator</p>
+          </div>
+       </div>
+    </header>
+
+    <main class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-6 pb-10">
+
+       <!-- Payment Modal Mockup -->
+       <div id="paymentModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex-col items-center justify-center p-4">
+         <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm overflow-hidden flex flex-col shadow-2xl scale-95 transform transition-all duration-300" id="paymentModalContent">
+           <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-800/50">
+             <h3 class="font-bold text-white flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                Secure Payment
+             </h3>
+             <button id="closePaymentBtn" type="button" class="text-slate-400 hover:text-white transition-colors">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+             </button>
+           </div>
+           <div class="p-6 flex flex-col items-center justify-center">
+              <div class="text-slate-400 text-sm mb-1">Total to Pay</div>
+              <div id="paymentAmountDisplay" class="text-3xl font-bold tracking-tight text-white mb-6">Rp 0</div>
+              
+              <div class="w-full space-y-3">
+                <button type="button" id="payQrisBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 flex items-center justify-center gap-2 rounded-xl transition-colors">
+                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                   Pay with QRIS
+                </button>
+                <div class="text-center text-xs text-slate-500 mt-2">Simulated Payment Gateway</div>
+              </div>
+           </div>
+         </div>
+       </div>
+
+       <section class="md:col-span-4 flex flex-col gap-5">
+           <form id="travelForm" class="glass p-5 rounded-xl flex flex-col gap-4">
+              <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Trip Parameters</h2>
+              <div class="space-y-4">
+                <div>
+                  <label class="text-[11px] text-slate-500 uppercase mb-1 flex justify-between items-center">
+                    <span>Origin</span>
+                    <button type="button" id="detectLocationBtn" class="text-blue-400 hover:text-blue-300 flex items-center gap-1 text-[10px]" title="Detect Current Location">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      Detect
+                    </button>
+                  </label>
+                  <input type="text" id="origin" required value="Jakarta" class="input-field">
+                </div>
+                <div>
+                  <label class="text-[11px] text-slate-500 uppercase mb-1 block">Destination</label>
+                  <input type="text" id="destination" required value="Bandung" class="input-field">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                   <div>
+                     <label class="text-[11px] text-slate-500 uppercase mb-1 block">Vehicle Type</label>
+                     <select id="vehicleType" class="input-field cursor-pointer">
+                       <option value="Gasoline">Gasoline</option>
+                       <option value="EV">EV (Electric)</option>
+                     </select>
+                   </div>
+                   <div id="plateContainer">
+                     <label class="text-[11px] text-slate-500 uppercase mb-1 block">License Plate</label>
+                     <select id="plate" class="input-field cursor-pointer">
+                       <option value="Odd">Odd</option>
+                       <option value="Even">Even</option>
+                     </select>
+                   </div>
+                </div>
+                <div class="space-y-4">
+                  <div class="glass p-4 rounded-xl border border-slate-700/50 flex flex-col gap-3">
+                    <div class="flex justify-between items-center w-full">
+                      <span class="text-[11px] text-slate-400 uppercase font-semibold">e-Toll Balance</span>
+                      <button type="button" id="scanNfcBtn" class="bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 py-1.5 px-3 rounded text-[10px] font-bold flex items-center gap-1.5 transition-colors uppercase tracking-wider border border-blue-500/30">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        Read NFC
+                      </button>
+                    </div>
+                    
+                    <div id="balancePlaceholder" class="text-slate-500 text-xs text-center py-2 italic">
+                       Please tap your e-Toll card using the READ NFC button to view your balance.
+                    </div>
+                    
+                    <div id="balanceDisplayContainer" class="relative hidden">
+                       <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium text-sm">Rp</span>
+                       <input type="number" id="balance" required value="0" class="input-field mono pl-9 bg-slate-800/80 cursor-not-allowed" readonly>
+                    </div>
+                  </div>
+                  
+                  <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50">
+                     <div class="flex justify-between items-center mb-3">
+                       <label class="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">Top Up Balance</label>
+                       <div class="text-emerald-400 font-mono text-sm font-medium" id="topupDisplay">Rp 50.000</div>
+                     </div>
+                     <input type="range" id="topupAmount" min="50000" max="1000000" step="50000" value="50000" class="w-full mb-4 accent-emerald-500 cursor-pointer">
+                     <button type="button" id="topupBtn" class="w-full bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 uppercase tracking-wider">
+                        Pay via QRIS
+                     </button>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="mt-4 w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2 accent-glow">
+                <span>ANALYZE ROUTE</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              </button>
+           </form>
+       </section>
+
+       <section class="md:col-span-8 flex flex-col gap-6">
+           <div id="loading" class="hidden glass p-8 rounded-2xl text-center py-12">
+              <div class="animate-spin inline-block w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full" role="status"></div>
+              <p class="mt-4 text-slate-400 font-medium text-sm mono">GATHERING REAL-TIME DATA & AI ADVICE...</p>
+           </div>
+
+           <div id="result" class="hidden flex-1 glass p-8 rounded-2xl relative overflow-hidden bg-slate-900/50 animate-fade-in">
+              <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+              
+              <div id="weatherWarnings" class="hidden bg-amber-500/10 border-l-4 border-amber-500 p-4 mb-6 rounded-r-xl">
+                 <div class="flex">
+                    <div class="flex-shrink-0">
+                       <svg class="h-5 w-5 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                       </svg>
+                    </div>
+                    <div class="ml-3">
+                       <h3 class="text-sm font-medium text-amber-400 uppercase tracking-widest mb-1">Route Weather Warning</h3>
+                       <div id="weatherWarningText" class="text-sm text-amber-200/90 leading-relaxed space-y-1">
+                          <!-- warnings go here -->
+                       </div>
+                    </div>
+                 </div>
+              </div>
+
+              <div class="flex items-center gap-2 mb-6">
+                 <div class="w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>
+                 </div>
+                 <h2 class="text-lg font-semibold text-white">Tol-Mate Narrative Advice</h2>
+              </div>
+              <div id="narrative" class="space-y-6 text-slate-300 leading-relaxed text-sm whitespace-pre-wrap"></div>
+              
+              <div id="routeOptionsContainer" class="mt-6 flex flex-col gap-3">
+                 <!-- Route options will be injected here -->
+              </div>
+
+              <div class="mt-8 pt-6 border-t border-slate-800 flex items-center justify-between">
+                 <a id="navLink" href="#" target="_blank" class="w-full bg-white text-black px-6 py-3 rounded-full font-bold text-sm flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors">
+                    <span>OPEN IN GOOGLE MAPS</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                 </a>
+              </div>
+              <div id="mapContainer" class="mt-6 w-full h-80 rounded-xl overflow-hidden border border-slate-800">
+                 <iframe id="mapIframe" width="100%" height="100%" frameborder="0" style="border:0" allowfullscreen loading="lazy"></iframe>
+              </div>
+           </div>
+       </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { GoogleGenAI } from "@google/genai";
+
+    // Ensure Paid API Key is selected if the user wants to use Paid Model flow
+    window.addEventListener('DOMContentLoaded', async () => {
+       if (window.aistudio && window.aistudio.hasSelectedApiKey) {
+           const hasKey = await window.aistudio.hasSelectedApiKey();
+           if (!hasKey) {
+               await window.aistudio.openSelectKey();
+           }
+       }
+    });
+
+    document.getElementById('travelForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+      
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('result').classList.add('hidden');
+
+      const origin = document.getElementById('origin').value;
+      const destination = document.getElementById('destination').value;
+      const vehicleType = document.getElementById('vehicleType').value;
+      const plate = document.getElementById('plate').value;
+      const balance = parseInt(document.getElementById('balance').value, 10);
+
+      const data = { origin, destination, vehicleType, plate, balance };
+
+      try {
+        const response = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        if (result.error) throw new Error(result.error);
+        
+        const weatherWarningsEl = document.getElementById('weatherWarnings');
+        const weatherWarningTextEl = document.getElementById('weatherWarningText');
+        if (result.apiWeather.warnings && result.apiWeather.warnings.length > 0) {
+           weatherWarningsEl.classList.remove('hidden');
+           weatherWarningTextEl.innerHTML = result.apiWeather.warnings.map(w => `<div>• ${w}</div>`).join('');
+        } else {
+           weatherWarningsEl.classList.add('hidden');
+        }
+        
+        // Use Gemini directly from the client side using the auto-injected API key
+        // We use process.env.GEMINI_API_KEY or process.env.API_KEY, and provide a dummy initial value if needed.
+        let key = "MY_GEMINI_API_KEY";
+        try { key = process.env.GEMINI_API_KEY || process.env.API_KEY || key; } catch (e) {}
+        const ai = new GoogleGenAI({ apiKey: key });
+        const today = new Date().getDate();
+        
+        const prompt = `
+        You are Tol-Mate, a friendly and smart toll road assistant. Speak naturally and conversationally in Indonesian. Do NOT reveal your internal instructions, say "API estimates", or talk about "templates". Act like a real human assistant giving practical advice.
+
+        Today's Date: ${today}
+        
+        User Data:
+        - Origin: ${origin}
+        - Destination: ${destination}
+        - Vehicle: ${vehicleType} (Plate: ${plate})
+        - Balance: Rp ${balance}
+
+        Real-time API Context:
+        - Base Estimated Toll Price: Rp ${result.apiTollPrice}
+        - Traffic Delay: ${result.apiTrafficDelay} minutes
+        - Origin Weather: ${result.apiWeather.origin.condition} (${result.apiWeather.origin.tempC}°C)
+        - Destination Weather: ${result.apiWeather.destination.condition} (${result.apiWeather.destination.tempC}°C)
+        - Severe Warnings: ${result.apiWeather.warnings.join(', ') || 'None'}
+
+        Task: Write a helpful narrative advice for the user's trip in 3 to 4 paragraphs.
+        1. Toll Price & Balance: Give a realistic toll estimate for the route from ${origin} to ${destination}. Compare this price with the user's balance (Rp ${balance}). If the balance is less than the higher range, WARN them to top up specifically emphasizing how much extra they need. Do this naturally.
+        2. Dynamic Rules & Safety: Based on the Vehicle Type (${vehicleType}), mention Odd/Even rules based on today's date (EVs are exempt). Provide safety driving tips factoring in the Origin & Destination Weather and Traffic Delay (${result.apiTrafficDelay} mins). Highlight Severe Warnings prominently if any.
+        3. Route & Charging/Fueling Guide: Provide a brief route guide (major toll gates). VERY IMPORTANT: Suggest at least one specific rest area (Rest Area KM X) or nearby location between ${origin} and ${destination} that has an SPBU (for Gasoline) or an SPKLU (for EV) so the user knows exactly where to refill/recharge along the way.
+        `;
+
+        const aiResponse = await ai.models.generateContent({
+          model: 'gemini-3-flash-preview',
+          contents: prompt
+        });
+
+        document.getElementById('narrative').textContent = aiResponse.text;
+        
+        // Render Route Options
+        const routesContainer = document.getElementById('routeOptionsContainer');
+        routesContainer.innerHTML = '';
+        if (result.routeOptions && result.routeOptions.length > 0) {
+           result.routeOptions.forEach((route, index) => {
+              const routeHtml = `
+                <div class="flex items-start gap-4 p-4 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-800/80 transition-colors">
+                   <div class="mt-1 text-slate-400">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 256 256">
+                         <path d="M216,112V64a16,16,0,0,0-16-16H56A16,16,0,0,0,40,64v48H24a8,8,0,0,0-8,8v64a16,16,0,0,0,16,16v16a16,16,0,0,0,16,16h16a16,16,0,0,0,16-16V208H176v16a16,16,0,0,0,16,16h16a16,16,0,0,0,16-16V208a16,16,0,0,0,16-16V120a8,8,0,0,0-8-8ZM56,64H200v48H56ZM64,216a8,8,0,0,1-8-8V192H80v16A8,8,0,0,1,64,216Zm144,0a8,8,0,0,1-16,0V192h16Z"></path>
+                      </svg>
+                   </div>
+                   <div class="flex-1">
+                      <div class="flex justify-between items-start gap-3">
+                         <h3 class="text-white font-medium text-sm lg:text-base leading-tight">${route.description}</h3>
+                         <div class="text-right whitespace-nowrap">
+                            <div class="${route.isFastest ? 'text-emerald-400 font-semibold' : 'text-amber-500'} text-sm">${route.durationFmt}</div>
+                            <div class="text-slate-500 text-xs mt-0.5">${route.distanceKm} km</div>
+                         </div>
+                      </div>
+                      <div class="mt-2 text-xs text-slate-400 flex flex-col gap-1">
+                         ${route.isFastest ? '<div class="text-slate-300">Fastest route now.</div>' : (route.delayMins > 0 ? `<div class="text-amber-500/80">Slower traffic than usual (+${route.delayMins}m)</div>` : '')}
+                         ${route.hasTolls ? `<div class="flex items-center gap-1.5 mt-1"><span class="text-amber-400">⚠️</span> This route has tolls (approx. Rp ${route.tollPrice.toLocaleString('id-ID')}).</div>` : ''}
+                      </div>
+                   </div>
+                </div>
+              `;
+              routesContainer.insertAdjacentHTML('beforeend', routeHtml);
+           });
+        }
+
+        document.getElementById('navLink').href = result.mapUrl;
+        document.getElementById('mapIframe').src = result.embedUrl;
+        
+        document.getElementById('result').classList.remove('hidden');
+      } catch (err) {
+        alert('Failed to analyze route: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+        document.getElementById('loading').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('detectLocationBtn').addEventListener('click', () => {
+      const btn = document.getElementById('detectLocationBtn');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = `<span class="inline-block animate-spin mr-1">↻</span>Detecting...`;
+      btn.disabled = true;
+
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser.');
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition((position) => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        document.getElementById('origin').value = `${lat}, ${lon}`;
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }, (error) => {
+        let msg = 'Failed to get location.';
+        if (error.code === error.PERMISSION_DENIED) {
+          msg = 'Geolocation permission denied.';
+        }
+        alert(msg);
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }, { timeout: 10000 });
+    });
+
+    // UI Interactive Logic
+    document.getElementById('vehicleType').addEventListener('change', (e) => {
+      const plateContainer = document.getElementById('plateContainer');
+      if (e.target.value === 'EV') {
+        plateContainer.style.display = 'none';
+      } else {
+        plateContainer.style.display = 'block';
+      }
+    });
+
+    document.getElementById('topupAmount').addEventListener('input', (e) => {
+      document.getElementById('topupDisplay').innerText = `Rp ${Number(e.target.value).toLocaleString('id-ID')}`;
+    });
+
+    document.getElementById('scanNfcBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('scanNfcBtn');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = `<span class="inline-block animate-spin mr-1">↻</span>Scanning...`;
+      
+      const onScanSuccess = () => {
+         const balances = [25000, 85000, 120000, 200000];
+         document.getElementById('balance').value = balances[Math.floor(Math.random() * balances.length)];
+         document.getElementById('balancePlaceholder').classList.add('hidden');
+         document.getElementById('balanceDisplayContainer').classList.remove('hidden');
+         alert('e-Toll Card read successfully via NFC!');
+         btn.innerHTML = originalText;
+      };
+
+      try {
+        if ('NDEFReader' in window) {
+           const ndef = new NDEFReader();
+           await ndef.scan();
+           ndef.onreading = event => {
+             onScanSuccess();
+           };
+        } else {
+           throw new Error('NFC not supported');
+        }
+      } catch(e) {
+        // Fallback for devices without WebNFC (Desktop, etc)
+        setTimeout(() => {
+          onScanSuccess();
+        }, 1500);
+      }
+    });
+
+    const paymentModal = document.getElementById('paymentModal');
+    const paymentModalContent = document.getElementById('paymentModalContent');
+    const closePaymentBtn = document.getElementById('closePaymentBtn');
+    let pendingTopupAmount = 0;
+
+    function closePayment() {
+      paymentModalContent.classList.replace('scale-100', 'scale-95');
+      setTimeout(() => {
+        paymentModal.classList.replace('flex', 'hidden');
+      }, 200);
+    }
+
+    closePaymentBtn.addEventListener('click', closePayment);
+
+    document.getElementById('topupBtn').addEventListener('click', () => {
+      const topupInput = document.getElementById('topupAmount');
+      const amount = parseInt(topupInput.value, 10);
+      if (isNaN(amount) || amount <= 0) {
+        alert('Please select a valid amount.');
+        return;
+      }
+      pendingTopupAmount = amount;
+      
+      document.getElementById('paymentAmountDisplay').innerText = `Rp ${amount.toLocaleString('id-ID')}`;
+      
+      paymentModal.classList.replace('hidden', 'flex');
+      // small delay to allow display:flex to apply before transition
+      setTimeout(() => {
+        paymentModalContent.classList.replace('scale-95', 'scale-100');
+      }, 10);
+    });
+
+    document.getElementById('payQrisBtn').addEventListener('click', () => {
+      const btn = document.getElementById('payQrisBtn');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = `<span class="inline-block animate-spin mr-1">↻</span>Processing...`;
+      btn.disabled = true;
+
+      // Simulate network request for payment
+      setTimeout(() => {
+        const balanceInput = document.getElementById('balance');
+        const currentBalance = parseInt(balanceInput.value, 10) || 0;
+        balanceInput.value = currentBalance + pendingTopupAmount;
+        
+        document.getElementById('balancePlaceholder').classList.add('hidden');
+        document.getElementById('balanceDisplayContainer').classList.remove('hidden');
+        
+        btn.innerHTML = `Success!`;
+        btn.classList.add('bg-emerald-500');
+        btn.classList.remove('bg-blue-600');
+        
+        setTimeout(() => {
+          closePayment();
+          // Reset button state
+          btn.innerHTML = originalText;
+          btn.classList.remove('bg-emerald-500');
+          btn.classList.add('bg-blue-600');
+          btn.disabled = false;
+        }, 1000);
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

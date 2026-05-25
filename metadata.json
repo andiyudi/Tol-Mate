@@ -1,0 +1,8 @@
+{
+  "name": "Tol-Mate",
+  "description": "Smart toll road travel assistant pulling real-time weather and traffic.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}
